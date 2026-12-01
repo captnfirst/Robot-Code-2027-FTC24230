@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.subsystems;
+package org.firstinspires.ftc.teamcode.subsystems.feeder;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -14,7 +14,7 @@ public class Feeder extends WSubsystem {
     @Override
     public void init(HardwareMap hardwareMap) {
         feederMotor = hardwareMap.get(DcMotorEx.class,"feederMotor");
-        feederMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        feederMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         feederMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 

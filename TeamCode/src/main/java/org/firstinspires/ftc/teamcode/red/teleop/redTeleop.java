@@ -21,18 +21,23 @@ public class redTeleop extends OpMode {
 
     @Override
     public void loop() {
+        Superstructure.read();
+
         if(gamepad1.right_bumper){
             Superstructure.setShootSystem();
         } else {
             Superstructure.stopShooting();
         }
-
-        tel.addData("Controller hedef", Superstructure.flywheel.getTarget());
-        tel.addData("Gerçek RPM", Superstructure.flywheel.getShooterRPM());
-        telemetry.update();
-
-        Superstructure.read();
         Superstructure.periodic();
         Superstructure.write();
+
+//        tel.addData("Controller hedef", Superstructure.flywheel.getTarget());
+        tel.addData("RPM", Superstructure.flywheel.getvelocity());
+//        tel.addData("Gerçek RPM", Superstructure.flywheel.getShooterRPM());
+//        tel.addData("Güç", Superstructure.flywheel.getPower());
+//        tel.addData("Batarya V", Superstructure.flywheel.getBatteryVoltage());
+        tel.update();
+
+
     }
 }
