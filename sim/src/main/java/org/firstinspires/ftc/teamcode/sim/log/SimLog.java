@@ -59,6 +59,10 @@ public class SimLog implements AutoCloseable {
         putSchema("Translation2d", "double x;double y");
         putSchema("Rotation2d", "double value");
         putSchema("Pose2d", "Translation2d translation;Rotation2d rotation");
+        putSchema("Translation3d", "double x;double y;double z");
+        putSchema("Quaternion", "double w;double x;double y;double z");
+        putSchema("Rotation3d", "Quaternion q");
+        putSchema("Pose3d", "Translation3d translation;Rotation3d rotation");
     }
 
     /** Canlı yayını başlatır. */
@@ -163,6 +167,24 @@ public class SimLog implements AutoCloseable {
     /** Pose2d dizisi (ör. path'in noktaları -> AdvantageScope'ta çizgi olarak görünür). */
     public void putPose2dArray(String key, double[][] poses) {
         put(key, "struct:Pose2d[]", poseBytes(poses));
+    }
+
+    /**
+     * WPILib Pose3d dizisi. Her eleman {x, y, z, qw, qx, qy, qz} (metre, birim kuaterniyon).
+     * AdvantageScope'ta 3D sahada top / nesne olarak ya da yörünge (Trajectory) olarak gösterilir.
+     */
+    public void putPose3dArray(String key, double[][] poses) {
+        ByteBuffer b = ByteBuffer.allocate(poses.length * 56).order(ByteOrder.LITTLE_ENDIAN);
+        for (double[] p : poses) {
+            for (int i = 0; i < 7; i++) b.putDouble(p[i]);
+        }
+        put(key, "struct:Pose3d[]", b.array());
+    }
+
+    public void putPose3d(String key, double[] pose) {
+        ByteBuffer b = ByteBuffer.allocate(56).order(ByteOrder.LITTLE_ENDIAN);
+        for (int i = 0; i < 7; i++) b.putDouble(pose[i]);
+        put(key, "struct:Pose3d", b.array());
     }
 
     private static byte[] poseBytes(double[][] poses) {

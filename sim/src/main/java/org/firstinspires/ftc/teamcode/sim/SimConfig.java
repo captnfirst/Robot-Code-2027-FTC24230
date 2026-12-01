@@ -16,6 +16,9 @@ public final class SimConfig {
     /** Robot ayak izi: yarı genişlik/uzunluk (duvar çarpışması için). 18" robot -> 9. */
     public static double ROBOT_HALF_SIZE = 9.0;
     public static double FIELD_SIZE = 144.0;
+    /** HIVE çerçevesinin taban ayak izinin yarısı (kılavuz: 49.46 x 38.95 inç) */
+    public static double HIVE_BASE_HALF_X = 49.46 / 2.0;
+    public static double HIVE_BASE_HALF_Y = 38.95 / 2.0;
 
     /** Tam güçte ulaşılan hızlar: Pedro tuner'ının ölçtüğü değerler. */
     public static double MAX_FORWARD_VELOCITY = PedroTuning.MAX_FORWARD_VELOCITY;

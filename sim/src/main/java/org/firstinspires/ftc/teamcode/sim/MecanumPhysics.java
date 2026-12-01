@@ -67,6 +67,9 @@ public class MecanumPhysics {
         y += (vForward * sin + vStrafe * cos) * dt;
         heading = normalize(heading + omega * dt);
 
+        // HIVE çerçevesinin tabanı (sahanın ortası) robotu durdurur
+        pushOutOfRect(72.0, 72.0, SimConfig.HIVE_BASE_HALF_X, SimConfig.HIVE_BASE_HALF_Y);
+
         // Duvarlar
         double min = SimConfig.ROBOT_HALF_SIZE, max = SimConfig.FIELD_SIZE - SimConfig.ROBOT_HALF_SIZE;
         if (x < min || x > max || y < min || y > max) {
@@ -77,6 +80,40 @@ public class MecanumPhysics {
             double vxField = field[0], vyField = field[1];
             if ((x <= min && vxField < 0) || (x >= max && vxField > 0)) vxField = 0;
             if ((y <= min && vyField < 0) || (y >= max && vyField > 0)) vyField = 0;
+            vForward = vxField * Math.cos(heading) + vyField * Math.sin(heading);
+            vStrafe = -vxField * Math.sin(heading) + vyField * Math.cos(heading);
+        }
+    }
+
+    /** Robotu (ROBOT_HALF_SIZE yarıçaplı daire gibi) dikdörtgen engelin dışına iter. */
+    private void pushOutOfRect(double cx, double cy, double halfX, double halfY) {
+        double r = SimConfig.ROBOT_HALF_SIZE;
+        double nearX = clamp(x, cx - halfX, cx + halfX);
+        double nearY = clamp(y, cy - halfY, cy + halfY);
+        double dx = x - nearX, dy = y - nearY;
+        double dist = Math.hypot(dx, dy);
+        if (dist >= r) return;
+        double nx, ny;
+        if (dist < 1e-6) {
+            // Merkez engelin içinde: en yakın kenara it
+            double toLeft = x - (cx - halfX), toRight = (cx + halfX) - x;
+            double toBottom = y - (cy - halfY), toTop = (cy + halfY) - y;
+            double m = Math.min(Math.min(toLeft, toRight), Math.min(toBottom, toTop));
+            if (m == toLeft) { nx = -1; ny = 0; x = cx - halfX - r; }
+            else if (m == toRight) { nx = 1; ny = 0; x = cx + halfX + r; }
+            else if (m == toBottom) { nx = 0; ny = -1; y = cy - halfY - r; }
+            else { nx = 0; ny = 1; y = cy + halfY + r; }
+        } else {
+            nx = dx / dist;
+            ny = dy / dist;
+            x = nearX + nx * r;
+            y = nearY + ny * r;
+        }
+        // Engele doğru olan hız bileşenini sıfırla
+        double[] field = fieldVelocity();
+        double into = field[0] * nx + field[1] * ny;
+        if (into < 0) {
+            double vxField = field[0] - into * nx, vyField = field[1] - into * ny;
             vForward = vxField * Math.cos(heading) + vyField * Math.sin(heading);
             vStrafe = -vxField * Math.sin(heading) + vyField * Math.cos(heading);
         }

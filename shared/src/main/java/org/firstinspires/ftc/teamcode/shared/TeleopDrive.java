@@ -20,6 +20,14 @@ public class TeleopDrive {
     private double headingOffset = 0.0;
 
     public void update(Follower follower, DriverInput in) {
+        update(follower, in, null);
+    }
+
+    /**
+     * turnOverride null değilse sağ çubuk yerine bu dönüş komutu kullanılır
+     * (ör. otomatik nişan sırasında robot hedefe kendisi döner, sürücü sadece kayar).
+     */
+    public void update(Follower follower, DriverInput in, Double turnOverride) {
         if (in.backPressed()) fieldCentric = !fieldCentric;
         if (in.startPressed()) headingOffset = follower.pose().heading();
 
@@ -33,6 +41,7 @@ public class TeleopDrive {
             strafe *= SLOW_MODE_SCALE;
             turn *= SLOW_MODE_SCALE;
         }
+        if (turnOverride != null) turn = turnOverride;
 
         if (fieldCentric) {
             // Sürücünün "ileri"si sahada sabit kalsın: komutu robot açısının tersine döndür.
